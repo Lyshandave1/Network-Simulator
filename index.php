@@ -76,7 +76,8 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
             <li><i class="fas fa-plus"></i> Drag nodes to canvas</li>
             <li><i class="fas fa-mouse-pointer"></i> Drag nodes to reposition</li>
             <li><i class="fas fa-link"></i> Use Connect Cable to link</li>
-            <li><i class="fas fa-pen"></i> Double-click node to rename</li>
+            <li><i class="fas fa-pen"></i> Click node to open config</li>
+            <li><i class="fas fa-times-circle"></i> Double-click to close config</li>
           </ul>
         </div>
       </aside>
@@ -169,7 +170,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=10"></script>
+  <script src="main.js?v=11"></script>
 </body>
 </html>
 

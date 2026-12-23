@@ -484,11 +484,11 @@ function handlePointerDown(e) {
     state.dragOffset = { x: (x - state.offset.x)/state.zoom - clickedDevice.x, y: (y - state.offset.y)/state.zoom - clickedDevice.y };
     state.selectedDevice = clickedDevice;
     attachCliToDevice(clickedDevice);
+    openProperties(clickedDevice);
   } else {
     state.selectedDevice = null;
     state.isPanning = true;
     state.panStart = { x: x - state.offset.x, y: y - state.offset.y };
-    closeProperties();
   }
 }
 
@@ -526,12 +526,7 @@ function handleWheel(e) {
 }
 
 function handleDoubleClick(e) {
-  const rect = canvas.getBoundingClientRect();
-  const device = findDeviceAt(e.clientX - rect.left, e.clientY - rect.top);
-  if (device) {
-    attachCliToDevice(device);
-    openProperties(device);
-  }
+  closeProperties();
 }
 
 // ── Core Actions ───────────────────────────────────────────────────
