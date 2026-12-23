@@ -119,6 +119,7 @@ function setupInteractionListeners() {
   canvas.addEventListener('mousemove', handlePointerMove);
   canvas.addEventListener('mouseup', handlePointerUp);
   canvas.addEventListener('dblclick', handleDoubleClick);
+  canvas.addEventListener('wheel', handleWheel, { passive: false });
 
   canvas.addEventListener('touchstart', (e) => { handlePointerDown(e.touches[0]); e.preventDefault(); }, { passive: false });
   canvas.addEventListener('touchmove', (e) => { handlePointerMove(e.touches[0]); e.preventDefault(); }, { passive: false });
@@ -509,6 +510,20 @@ function handlePointerMove(e) {
 }
 
 function handlePointerUp() { state.draggedDevice = null; state.isPanning = false; }
+
+function handleWheel(e) {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const oldZoom = state.zoom;
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newZoom = Math.min(3, Math.max(0.3, oldZoom * factor));
+  state.offset.x = mx - (mx - state.offset.x) * (newZoom / oldZoom);
+  state.offset.y = my - (my - state.offset.y) * (newZoom / oldZoom);
+  state.zoom = newZoom;
+}
 
 function handleDoubleClick(e) {
   const rect = canvas.getBoundingClientRect();
