@@ -8,15 +8,15 @@
 // ── Configuration ───────────────────────────────────────────────────
 const DEVICE_TYPES = {
   server:   { label: 'Server',       icon: '\uf233', color: '#a78bfa', size: 52 },
-  router:   { label: 'Router',       icon: '\uf6ff', color: '#38bdf8', size: 48 },
-  switch:   { label: 'Switch',       icon: '\uf796', color: '#06b6d4', size: 44 },
-  pc:       { label: 'PC',           icon: '\uf109', color: '#4ade80', size: 42 },
-  ap:       { label: 'Access Point', icon: '\uf1eb', color: '#fbbf24', size: 44 },
-  firewall: { label: 'Firewall',     icon: '\uf3ed', color: '#f43f5e', size: 48 },
-  cloud:    { label: 'Cloud',        icon: '\uf0c2', color: '#60a5fa', size: 52 },
-  modem:    { label: 'Modem',        icon: '\uf519', color: '#f59e0b', size: 44 },
-  printer:  { label: 'Printer',      icon: '\uf02f', color: '#94a3b8', size: 42 },
-  phone:    { label: 'IP Phone',     icon: '\uf095', color: '#22d3ee', size: 42 },
+  router:   { label: 'Router',       icon: '\uf542', color: '#38bdf8', size: 50 },
+  switch:   { label: 'Switch',       icon: '\uf796', color: '#06b6d4', size: 46 },
+  pc:       { label: 'PC',           icon: '\uf390', color: '#4ade80', size: 44 },
+  ap:       { label: 'Access Point', icon: '\uf1eb', color: '#fbbf24', size: 46 },
+  firewall: { label: 'Firewall',     icon: '\uf3ed', color: '#f43f5e', size: 50 },
+  cloud:    { label: 'Cloud',        icon: '\uf0c2', color: '#60a5fa', size: 54 },
+  modem:    { label: 'Modem',        icon: '\uf7c0', color: '#f59e0b', size: 46 },
+  printer:  { label: 'Printer',      icon: '\uf02f', color: '#94a3b8', size: 44 },
+  phone:    { label: 'IP Phone',     icon: '\uf095', color: '#22d3ee', size: 44 },
 };
 
 const TYPE_MAP = {

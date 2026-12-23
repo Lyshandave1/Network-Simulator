@@ -44,7 +44,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>Server</span>
             </div>
             <div class="component" draggable="true" data-type="router" role="button" aria-label="Add Router">
-              <i class="fas fa-network-wired"></i>
+              <i class="fas fa-diagram-project"></i>
               <span>Router</span>
             </div>
             <div class="component" draggable="true" data-type="switch" role="button" aria-label="Add Switch">
@@ -52,7 +52,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>Switch</span>
             </div>
             <div class="component" draggable="true" data-type="pc" role="button" aria-label="Add PC">
-              <i class="fas fa-laptop"></i>
+              <i class="fas fa-desktop"></i>
               <span>PC</span>
             </div>
             <div class="component" draggable="true" data-type="accesspoint" role="button" aria-label="Add Access Point">
@@ -60,7 +60,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>Access Point</span>
             </div>
             <div class="component" draggable="true" data-type="firewall" role="button" aria-label="Add Firewall">
-              <i class="fas fa-shield-alt"></i>
+              <i class="fas fa-shield-halved"></i>
               <span>Firewall</span>
             </div>
             <div class="component" draggable="true" data-type="cloud" role="button" aria-label="Add Cloud">
@@ -68,7 +68,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>Cloud</span>
             </div>
             <div class="component" draggable="true" data-type="modem" role="button" aria-label="Add Modem">
-              <i class="fas fa-broadcast-tower"></i>
+              <i class="fas fa-satellite-dish"></i>
               <span>Modem</span>
             </div>
             <div class="component" draggable="true" data-type="printer" role="button" aria-label="Add Printer">
@@ -188,7 +188,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=31"></script>
+  <script src="main.js?v=32"></script>
 </body>
 </html>
 
