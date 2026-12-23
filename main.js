@@ -699,6 +699,25 @@ function getUsedPorts(deviceId) {
   return state.connections.filter(c => c[0] === deviceId || c[1] === deviceId).length;
 }
 
+const ALLOWED_LINKS = {
+  printer:  ['switch'],
+  phone:    ['switch'],
+  ap:       ['switch'],
+  cloud:    ['modem', 'router', 'firewall'],
+  modem:    ['cloud', 'router', 'firewall'],
+  pc:       ['switch', 'router', 'firewall', 'pc'],
+  server:   ['switch', 'router', 'firewall', 'server'],
+  switch:   ['switch', 'router', 'firewall', 'pc', 'server', 'ap', 'printer', 'phone'],
+  router:   ['router', 'switch', 'firewall', 'pc', 'server', 'cloud', 'modem'],
+  firewall: ['firewall', 'router', 'switch', 'pc', 'server', 'cloud', 'modem'],
+};
+
+function isValidConnection(d1, d2) {
+  const ok1 = (ALLOWED_LINKS[d1.type] || []).includes(d2.type);
+  const ok2 = (ALLOWED_LINKS[d2.type] || []).includes(d1.type);
+  return ok1 && ok2;
+}
+
 function addConnection(id1, id2) {
   const exists = state.connections.some(c => (c[0] === id1 && c[1] === id2) || (c[0] === id2 && c[1] === id1));
   if (exists) return;
@@ -706,6 +725,13 @@ function addConnection(id1, id2) {
   const d1 = state.devices.find(d => d.id === id1);
   const d2 = state.devices.find(d => d.id === id2);
   if (!d1 || !d2) return;
+
+  if (!isValidConnection(d1, d2)) {
+    const msg = `Cannot connect ${DEVICE_TYPES[d1.type].label} directly to ${DEVICE_TYPES[d2.type].label}.`;
+    addLog(msg, 'error');
+    showNotification(msg, 'error');
+    return;
+  }
 
   const max1 = MAX_PORTS[d1.type] ?? 4;
   const max2 = MAX_PORTS[d2.type] ?? 4;
