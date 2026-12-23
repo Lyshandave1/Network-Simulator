@@ -32,6 +32,7 @@ let state = {
   pingSource: null,
   draggedDevice: null,
   dragOffset: { x: 0, y: 0 },
+  mousePos: { x: 0, y: 0 },
   canvasSize: { w: 0, h: 0 },
   zoom: 1,
   offset: { x: 0, y: 0 }
@@ -490,10 +491,11 @@ function handlePointerMove(e) {
   const rect = canvas.getBoundingClientRect();
   const x = (e.clientX || e.pageX) - rect.left;
   const y = (e.clientY || e.pageY) - rect.top;
+  state.mousePos = { x: (x - state.offset.x) / state.zoom, y: (y - state.offset.y) / state.zoom };
 
   if (state.draggedDevice) {
-    state.draggedDevice.x = (x - state.offset.x)/state.zoom - state.dragOffset.x;
-    state.draggedDevice.y = (y - state.offset.y)/state.zoom - state.dragOffset.y;
+    state.draggedDevice.x = state.mousePos.x - state.dragOffset.x;
+    state.draggedDevice.y = state.mousePos.y - state.dragOffset.y;
   }
   
   canvas.style.cursor = findDeviceAt(x, y) ? 'pointer' : (['link','ping'].includes(state.mode) ? 'crosshair' : 'default');
@@ -549,7 +551,7 @@ function setMode(mode) {
   state.linkSource = null;
   state.pingSource = null;
   
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tool-btn, .cable-btn').forEach(b => b.classList.remove('active'));
   if (state.mode !== 'select' && document.getElementById(`${state.mode}Btn`)) {
     document.getElementById(`${state.mode}Btn`).classList.add('active');
   }
@@ -692,10 +694,22 @@ function drawConnections() {
     ctx.beginPath();
     ctx.moveTo(d1.x, d1.y);
     ctx.lineTo(d2.x, d2.y);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
     ctx.lineWidth = 2;
     ctx.stroke();
   });
+
+  if (state.mode === 'link' && state.linkSource) {
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(state.linkSource.x, state.linkSource.y);
+    ctx.lineTo(state.mousePos.x, state.mousePos.y);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawPackets() {

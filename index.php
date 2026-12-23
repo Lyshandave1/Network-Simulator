@@ -20,7 +20,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="app-wrapper">
@@ -64,6 +64,10 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>Firewall</span>
             </div>
           </div>
+          <button id="linkBtn" class="cable-btn" title="Click two nodes to connect a cable">
+            <i class="fas fa-plug"></i>
+            <span>Connect Cable</span>
+          </button>
         </div>
         
         <div class="sidebar-section help-section">
@@ -171,7 +175,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=4"></script>
+  <script src="main.js?v=5"></script>
 </body>
 </html>
 
