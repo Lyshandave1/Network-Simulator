@@ -387,11 +387,11 @@ body {
   pointer-events: auto;
   background: var(--bg-glass);
   backdrop-filter: blur(20px);
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-light);
   display: flex;
-  gap: 24px;
+  gap: 16px;
   box-shadow: var(--shadow-premium);
 }
 
@@ -401,7 +401,7 @@ body {
 }
 
 .metric .label {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-dim);
@@ -410,9 +410,10 @@ body {
 
 .metric .value {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.4rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--accent-primary);
+  line-height: 1.1;
 }
 
 .metric-divider {
