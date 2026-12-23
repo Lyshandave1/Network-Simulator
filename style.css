@@ -708,12 +708,18 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   gap: 4px;
   color: var(--text-muted);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.console-logs::-webkit-scrollbar {
+  display: none;
 }
 
 .console-input-bar {

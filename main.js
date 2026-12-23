@@ -342,6 +342,8 @@ function executeCliCommand(raw) {
     if (lower === 'enable' || lower === 'en') {
       cli.mode = 'priv';
       updateCliPrompt();
+    } else if (lower === 'configure terminal' || lower === 'conf t') {
+      addCliLine(`% Enter privileged mode first: type 'enable' (or 'en')`, 'warning');
     } else if (lower === 'exit') {
       addCliLine('Session closed.', 'warning');
     } else {
