@@ -32,6 +32,8 @@ let state = {
   pingSource: null,
   draggedDevice: null,
   dragOffset: { x: 0, y: 0 },
+  isPanning: false,
+  panStart: { x: 0, y: 0 },
   mousePos: { x: 0, y: 0 },
   canvasSize: { w: 0, h: 0 },
   zoom: 1,
@@ -483,6 +485,8 @@ function handlePointerDown(e) {
     attachCliToDevice(clickedDevice);
   } else {
     state.selectedDevice = null;
+    state.isPanning = true;
+    state.panStart = { x: x - state.offset.x, y: y - state.offset.y };
     closeProperties();
   }
 }
@@ -496,12 +500,15 @@ function handlePointerMove(e) {
   if (state.draggedDevice) {
     state.draggedDevice.x = state.mousePos.x - state.dragOffset.x;
     state.draggedDevice.y = state.mousePos.y - state.dragOffset.y;
+  } else if (state.isPanning) {
+    state.offset.x = x - state.panStart.x;
+    state.offset.y = y - state.panStart.y;
   }
   
-  canvas.style.cursor = findDeviceAt(x, y) ? 'pointer' : (['link','ping'].includes(state.mode) ? 'crosshair' : 'default');
+  canvas.style.cursor = state.isPanning ? 'grabbing' : (findDeviceAt(x, y) ? 'pointer' : (['link','ping'].includes(state.mode) ? 'crosshair' : 'grab'));
 }
 
-function handlePointerUp() { state.draggedDevice = null; }
+function handlePointerUp() { state.draggedDevice = null; state.isPanning = false; }
 
 function handleDoubleClick(e) {
   const rect = canvas.getBoundingClientRect();
