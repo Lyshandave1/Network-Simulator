@@ -664,13 +664,34 @@ function deleteDevice(id) {
     updateStats();
 }
 
+function getAutoCableType(d1, d2) {
+  if (!d1 || !d2) return 'straight';
+  const a = d1.type;
+  const b = d2.type;
+  const pair = [a, b].sort().join('-');
+
+  if (pair === 'cloud-modem') return 'coaxial';
+  if (a === 'cloud' || b === 'cloud' || a === 'modem' || b === 'modem') {
+    if (a === 'router' || b === 'router' || a === 'firewall' || b === 'firewall') return 'serial';
+    return 'straight';
+  }
+  if (a === b) return 'crossover';
+  if (pair === 'pc-router' || pair === 'router-server' || pair === 'firewall-router' || pair === 'firewall-pc' || pair === 'firewall-server') {
+    return 'crossover';
+  }
+  return 'straight';
+}
+
 function addConnection(id1, id2) {
   const exists = state.connections.some(c => (c[0] === id1 && c[1] === id2) || (c[0] === id2 && c[1] === id1));
   if (!exists) {
-    state.connections.push([id1, id2, state.cableType || 'straight']);
+    const d1 = state.devices.find(d => d.id === id1);
+    const d2 = state.devices.find(d => d.id === id2);
+    const autoType = getAutoCableType(d1, d2);
+    state.connections.push([id1, id2, autoType]);
     updateStats();
-    const ct = CABLE_TYPES[state.cableType] || CABLE_TYPES.straight;
-    addLog(`${ct.label} cable connected.`, 'success');
+    const ct = CABLE_TYPES[autoType] || CABLE_TYPES.straight;
+    addLog(`${ct.label} cable connected (${d1.name} ↔ ${d2.name}).`, 'success');
   }
 }
 

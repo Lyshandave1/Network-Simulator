@@ -80,18 +80,10 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <span>IP Phone</span>
             </div>
           </div>
-          <button id="linkBtn" class="cable-btn" title="Click two nodes to connect a cable">
+          <button id="linkBtn" class="cable-btn" title="Click two nodes to auto-connect the right cable">
             <i class="fas fa-plug"></i>
             <span>Connect Cable</span>
           </button>
-          <select id="cableType" class="cable-select" title="Select Cable Type">
-            <option value="straight">Straight-Through</option>
-            <option value="crossover">Cross-Over</option>
-            <option value="fiber">Fiber Optic</option>
-            <option value="serial">Serial</option>
-            <option value="console">Console</option>
-            <option value="coaxial">Coaxial</option>
-          </select>
         </div>
         
         <div class="sidebar-section help-section">
@@ -196,7 +188,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=26"></script>
+  <script src="main.js?v=28"></script>
 </body>
 </html>
 
