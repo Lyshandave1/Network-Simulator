@@ -725,12 +725,9 @@ function drawPackets() {
     const y = d1.y + (d2.y - d1.y) * pk.progress;
 
     ctx.fillStyle = pk.color;
-    ctx.shadowColor = pk.color;
-    ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
   }
 }
 
@@ -740,9 +737,7 @@ function drawDevices() {
     const isSelected = state.selectedDevice?.id === device.id;
     const isSpecial = [state.linkSource?.id, state.pingSource?.id].includes(device.id);
 
-    ctx.shadowColor = type.color;
-    ctx.shadowBlur = (isSelected || isSpecial) ? 30 : 15;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
     ctx.strokeStyle = (isSelected || isSpecial) ? '#fff' : type.color;
     ctx.lineWidth = (isSelected || isSpecial) ? 3 : 2;
     
@@ -750,7 +745,6 @@ function drawDevices() {
     ctx.arc(device.x, device.y, type.size / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
     ctx.fillStyle = (isSelected || isSpecial) ? '#fff' : type.color;
     ctx.font = `900 ${type.size * 0.45}px "Font Awesome 6 Free"`;

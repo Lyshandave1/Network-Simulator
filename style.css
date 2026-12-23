@@ -22,7 +22,7 @@
   --radius-md: 12px;
   --radius-sm: 8px;
   
-  --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+  --shadow-premium: none;
   --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -96,7 +96,6 @@ body {
   justify-content: center;
   color: white;
   font-size: 1.3rem;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
 }
 
 .logo h1 {
@@ -219,14 +218,12 @@ body {
 .component:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--accent-primary);
-  transform: translateY(-4px);
-  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
 }
 
 .component i {
   font-size: 1.8rem;
   color: var(--accent-primary);
-  filter: drop-shadow(0 4px 8px rgba(56, 189, 248, 0.2));
 }
 
 .component span {
@@ -261,7 +258,6 @@ body {
 .cable-btn.active {
   background: var(--accent-primary);
   color: #0f172a;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
 }
 
 .help-list {
