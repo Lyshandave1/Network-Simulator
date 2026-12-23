@@ -20,7 +20,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
   <div class="app-wrapper">
@@ -29,7 +29,14 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
         <button id="menuToggle" class="menu-toggle" aria-label="Toggle Menu">
           <i class="fas fa-bars"></i>
         </button>
-        <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+        <div class="logo-icon" title="NetworkSim">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 9L9 23M18 9L27 23M9 23H27" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="18" cy="9" r="3.6" fill="#ffffff"/>
+            <circle cx="9" cy="23" r="3.6" fill="#7dd3fc"/>
+            <circle cx="27" cy="23" r="3.6" fill="#c4b5fd"/>
+          </svg>
+        </div>
         <h1>NetworkSim</h1>
       </div>
     </header>

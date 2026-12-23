@@ -89,13 +89,31 @@ body {
 .logo-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, #0ea5e9, #6366f1);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 1.3rem;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.3s ease;
+  animation: logoFloat 3.6s ease-in-out infinite;
+}
+
+.logo-icon:hover {
+  transform: scale(1.1) rotate(-6deg);
+  border-radius: 15px;
+  animation-play-state: paused;
+}
+
+.logo-icon:active {
+  transform: scale(0.95) rotate(0deg);
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
 }
 
 .logo h1 {
