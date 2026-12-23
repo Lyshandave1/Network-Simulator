@@ -682,17 +682,51 @@ function getAutoCableType(d1, d2) {
   return 'straight';
 }
 
+const MAX_PORTS = {
+  pc: 1,
+  printer: 1,
+  phone: 1,
+  modem: 1,
+  ap: 1,
+  server: 2,
+  router: 3,
+  firewall: 3,
+  cloud: 4,
+  switch: 24,
+};
+
+function getUsedPorts(deviceId) {
+  return state.connections.filter(c => c[0] === deviceId || c[1] === deviceId).length;
+}
+
 function addConnection(id1, id2) {
   const exists = state.connections.some(c => (c[0] === id1 && c[1] === id2) || (c[0] === id2 && c[1] === id1));
-  if (!exists) {
-    const d1 = state.devices.find(d => d.id === id1);
-    const d2 = state.devices.find(d => d.id === id2);
-    const autoType = getAutoCableType(d1, d2);
-    state.connections.push([id1, id2, autoType]);
-    updateStats();
-    const ct = CABLE_TYPES[autoType] || CABLE_TYPES.straight;
-    addLog(`${ct.label} cable connected (${d1.name} ↔ ${d2.name}).`, 'success');
+  if (exists) return;
+
+  const d1 = state.devices.find(d => d.id === id1);
+  const d2 = state.devices.find(d => d.id === id2);
+  if (!d1 || !d2) return;
+
+  const max1 = MAX_PORTS[d1.type] ?? 4;
+  const max2 = MAX_PORTS[d2.type] ?? 4;
+  if (getUsedPorts(id1) >= max1) {
+    const msg = `No free ports on ${d1.name} (max ${max1}).`;
+    addLog(msg, 'error');
+    showNotification(msg, 'error');
+    return;
   }
+  if (getUsedPorts(id2) >= max2) {
+    const msg = `No free ports on ${d2.name} (max ${max2}).`;
+    addLog(msg, 'error');
+    showNotification(msg, 'error');
+    return;
+  }
+
+  const autoType = getAutoCableType(d1, d2);
+  state.connections.push([id1, id2, autoType]);
+  updateStats();
+  const ct = CABLE_TYPES[autoType] || CABLE_TYPES.straight;
+  addLog(`${ct.label} cable connected (${d1.name} ↔ ${d2.name}).`, 'success');
 }
 
 function setMode(mode) {
