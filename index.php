@@ -20,7 +20,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="app-wrapper">
@@ -100,25 +100,6 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <button id="resetView" class="view-btn" title="Reset View"><i class="fas fa-compress"></i></button>
             </div>
           </div>
-
-          <div class="controls-toolbar">
-            <button id="simulateBtn" class="tool-btn primary" title="Simulate Traffic">
-              <i class="fas fa-play"></i> <span>Simulate</span>
-            </button>
-            <div class="divider"></div>
-            <button id="linkBtn" class="tool-btn" title="Link Mode">
-              <i class="fas fa-link"></i> <span>Link</span>
-            </button>
-            <button id="inspectBtn" class="tool-btn" title="Inspect Node">
-              <i class="fas fa-magnifying-glass"></i> <span>Inspect</span>
-            </button>
-            <button id="saveBtn" class="tool-btn" title="Save Topology">
-              <i class="fas fa-save"></i> <span>Save</span>
-            </button>
-            <button id="clearBtn" class="tool-btn danger" title="Clear All">
-              <i class="fas fa-trash-alt"></i> <span>Clear</span>
-            </button>
-          </div>
         </div>
 
         <!-- Node Properties Sidebar -->
@@ -190,7 +171,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=2"></script>
+  <script src="main.js?v=3"></script>
 </body>
 </html>
 

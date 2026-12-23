@@ -637,7 +637,7 @@ body {
 /* ── Network Console ──────────────────────── */
 .network-console {
   position: absolute;
-  bottom: 84px;
+  bottom: 20px;
   left: 20px;
   width: 370px;
   height: 215px;
