@@ -123,18 +123,18 @@ function setupInteractionListeners() {
 }
 
 function setupToolbarListeners() {
-  document.getElementById('simulateBtn').addEventListener('click', toggleSimulation);
-  document.getElementById('linkBtn').addEventListener('click', () => setMode('link'));
-  document.getElementById('pingBtn').addEventListener('click', () => setMode('ping'));
-  document.getElementById('inspectBtn').addEventListener('click', () => setMode('inspect'));
-  document.getElementById('saveBtn').addEventListener('click', saveTopology);
-  document.getElementById('loadBtn').addEventListener('click', loadTopology);
-  document.getElementById('sampleBtn').addEventListener('click', addSampleTopology);
-  document.getElementById('clearBtn').addEventListener('click', clearCanvas);
+  document.getElementById('simulateBtn')?.addEventListener('click', toggleSimulation);
+  document.getElementById('linkBtn')?.addEventListener('click', () => setMode('link'));
+  document.getElementById('pingBtn')?.addEventListener('click', () => setMode('ping'));
+  document.getElementById('inspectBtn')?.addEventListener('click', () => setMode('inspect'));
+  document.getElementById('saveBtn')?.addEventListener('click', saveTopology);
+  document.getElementById('loadBtn')?.addEventListener('click', loadTopology);
+  document.getElementById('sampleBtn')?.addEventListener('click', addSampleTopology);
+  document.getElementById('clearBtn')?.addEventListener('click', clearCanvas);
   
-  document.getElementById('zoomIn').addEventListener('click', () => { state.zoom = Math.min(2, state.zoom + 0.1); });
-  document.getElementById('zoomOut').addEventListener('click', () => { state.zoom = Math.max(0.5, state.zoom - 0.1); });
-  document.getElementById('resetView').addEventListener('click', () => { state.zoom = 1; state.offset = {x:0, y:0}; });
+  document.getElementById('zoomIn')?.addEventListener('click', () => { state.zoom = Math.min(2, state.zoom + 0.1); });
+  document.getElementById('zoomOut')?.addEventListener('click', () => { state.zoom = Math.max(0.5, state.zoom - 0.1); });
+  document.getElementById('resetView')?.addEventListener('click', () => { state.zoom = 1; state.offset = {x:0, y:0}; });
 }
 
 function setupPropertyListeners() {
