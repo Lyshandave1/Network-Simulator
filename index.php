@@ -20,7 +20,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
   <div class="app-wrapper">
@@ -173,10 +173,12 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
             </div>
             <button id="clearConsole" title="Clear Terminal"><i class="fas fa-ban"></i></button>
           </div>
-          <div id="consoleLogs" class="console-logs"></div>
-          <div class="console-input-bar">
-            <span id="consolePrompt" class="console-prompt">Core-RT&gt;</span>
-            <input type="text" id="consoleInput" class="console-input" placeholder="Type ? for commands..." autocomplete="off" spellcheck="false">
+          <div class="console-body">
+            <div id="consoleLogs" class="console-logs"></div>
+            <div class="console-input-bar">
+              <span id="consolePrompt" class="console-prompt">Core-RT&gt;</span>
+              <input type="text" id="consoleInput" class="console-input" placeholder="Type ? for commands..." autocomplete="off" spellcheck="false">
+            </div>
           </div>
         </div>
 

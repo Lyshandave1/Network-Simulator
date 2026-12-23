@@ -740,14 +740,25 @@ body {
   color: var(--accent-danger);
 }
 
-.console-logs {
+.console-body {
   flex: 1;
   padding: 10px 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: text;
+}
+
+.console-body::-webkit-scrollbar {
+  display: none;
+}
+
+.console-logs {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -756,17 +767,13 @@ body {
   word-break: break-word;
 }
 
-.console-logs::-webkit-scrollbar {
-  display: none;
-}
-
 .console-input-bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
-  background: rgba(0, 0, 0, 0.45);
-  border-top: 1px solid var(--border-light);
+  padding: 2px 0 0 0;
+  background: transparent;
+  border: none;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.8rem;
 }
