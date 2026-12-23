@@ -788,17 +788,63 @@ function drawGrid() {
   }
 }
 
+function getPortLabel(device, portIndex) {
+  if (device.type === 'router' || device.type === 'firewall') return `Gi0/${portIndex}`;
+  if (device.type === 'switch') return `Fa0/${portIndex + 1}`;
+  if (device.type === 'ap') return `Wlan${portIndex}`;
+  return `eth${portIndex}`;
+}
+
 function drawConnections() {
+  const portCounters = {};
+
   state.connections.forEach(([aId, bId]) => {
     const d1 = state.devices.find(d => d.id === aId);
     const d2 = state.devices.find(d => d.id === bId);
     if (!d1 || !d2) return;
+
+    const p1 = portCounters[aId] || 0;
+    const p2 = portCounters[bId] || 0;
+    portCounters[aId] = p1 + 1;
+    portCounters[bId] = p2 + 1;
+
     ctx.beginPath();
     ctx.moveTo(d1.x, d1.y);
     ctx.lineTo(d2.x, d2.y);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Draw port labels near each end of the cable
+    const dx = d2.x - d1.x;
+    const dy = d2.y - d1.y;
+    const len = Math.hypot(dx, dy);
+    if (len > 70) {
+      const r1 = DEVICE_TYPES[d1.type].size / 2 + 16;
+      const r2 = DEVICE_TYPES[d2.type].size / 2 + 16;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      const label1 = getPortLabel(d1, p1);
+      const label2 = getPortLabel(d2, p2);
+
+      ctx.font = '600 9px "JetBrains Mono"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const lx1 = d1.x + ux * r1;
+      const ly1 = d1.y + uy * r1;
+      const lx2 = d2.x - ux * r2;
+      const ly2 = d2.y - uy * r2;
+
+      ctx.fillStyle = 'rgba(11, 17, 33, 0.85)';
+      ctx.fillRect(lx1 - 16, ly1 - 7, 32, 14);
+      ctx.fillRect(lx2 - 16, ly2 - 7, 32, 14);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(label1, lx1, ly1);
+      ctx.fillText(label2, lx2, ly2);
+    }
   });
 
   if (state.mode === 'link' && state.linkSource) {
