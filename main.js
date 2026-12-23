@@ -333,12 +333,12 @@ function executeCliCommand(raw) {
   const lower = trimmed.toLowerCase();
   const parts = trimmed.split(/\s+/);
 
-  if (lower === 'clear' || lower === 'cls') {
+  if (lower === 'clear' || lower === 'cls' || lower === 'cl') {
     consoleLogs.innerHTML = '';
     return;
   }
 
-  if (lower === '?' || lower === 'help') {
+  if (lower === '?' || lower === 'help' || lower === 'h') {
     if (cli.mode === 'user') {
       addCliLine('User EXEC commands:\n  enable (en)           Turn on privileged commands\n  show ip int br        Show interface summary\n  show version          Display device info\n  ping <ip>             Send ICMP echo\n  clear                 Clear screen\n  exit                  Exit session', 'info');
     } else if (cli.mode === 'priv') {
@@ -364,7 +364,7 @@ function executeCliCommand(raw) {
   }
 
   // Show IP Interface Brief
-  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show ip interface brief' || lower === 'sh ip int br')) {
+  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show ip interface brief' || lower === 'sh ip int br' || lower === 'show ip int br' || lower === 'sh ip int b' || lower === 'sh ip i b')) {
     const lines = ['Interface              IP-Address      OK? Status'];
     Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
       const col1 = ifName.padEnd(22, ' ');
@@ -377,19 +377,19 @@ function executeCliCommand(raw) {
   }
 
   // Show Version
-  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show version' || lower === 'sh ver')) {
+  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show version' || lower === 'sh ver' || lower === 'show ver' || lower === 'sh v')) {
     addCliLine(`NetworkSim IOS Software, ${DEVICE_TYPES[device.type].label}\nHostname: ${device.name}\nIP: ${device.ip} / ${device.subnet}\nUptime: 99.9%`, 'info');
     return;
   }
 
   // User EXEC
   if (cli.mode === 'user') {
-    if (lower === 'enable' || lower === 'en') {
+    if (lower === 'enable' || lower === 'ena' || lower === 'en') {
       cli.mode = 'priv';
       updateCliPrompt();
-    } else if (lower === 'configure terminal' || lower === 'conf t') {
-      addCliLine(`% Enter privileged mode first: type 'enable' (or 'en')`, 'warning');
-    } else if (lower === 'exit') {
+    } else if (lower === 'configure terminal' || lower === 'configure term' || lower === 'conf t' || lower === 'con t') {
+      addCliLine(`% Enter privileged mode first: type 'en' (enable)`, 'warning');
+    } else if (lower === 'exit' || lower === 'ex') {
       addCliLine('Session closed.', 'warning');
     } else {
       addCliLine(`% Invalid input detected: '${trimmed}'. Type ? for help.`, 'error');
@@ -399,11 +399,11 @@ function executeCliCommand(raw) {
 
   // Privileged EXEC
   if (cli.mode === 'priv') {
-    if (lower === 'configure terminal' || lower === 'conf t') {
+    if (lower === 'configure terminal' || lower === 'configure term' || lower === 'conf t' || lower === 'con t') {
       cli.mode = 'config';
       addCliLine('Enter configuration commands, one per line. End with end.', 'info');
       updateCliPrompt();
-    } else if (lower === 'show running-config' || lower === 'sh run') {
+    } else if (lower === 'show running-config' || lower === 'show run' || lower === 'sh run' || lower === 'sh r') {
       let out = `!\nhostname ${getCliHostname(device)}\n!`;
       Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
         out += `\ninterface ${ifName}`;
@@ -412,10 +412,10 @@ function executeCliCommand(raw) {
       });
       out += '\nend';
       addCliLine(out, 'info');
-    } else if (lower === 'write memory' || lower === 'wr' || lower === 'copy run start' || lower === 'copy running-config startup-config') {
+    } else if (lower === 'write memory' || lower === 'write' || lower === 'wr' || lower === 'w' || lower === 'copy r s' || lower === 'copy run start' || lower === 'copy running-config startup-config') {
       saveTopology();
       addCliLine('[OK] Configuration saved.', 'success');
-    } else if (lower === 'disable' || lower === 'exit') {
+    } else if (lower === 'disable' || lower === 'dis' || lower === 'exit' || lower === 'ex') {
       cli.mode = 'user';
       updateCliPrompt();
     } else {
@@ -426,14 +426,14 @@ function executeCliCommand(raw) {
 
   // Global Config
   if (cli.mode === 'config') {
-    if (lower === 'exit' || lower === 'end') {
+    if (lower === 'exit' || lower === 'ex' || lower === 'end') {
       cli.mode = 'priv';
       updateCliPrompt();
-    } else if (lower.startsWith('hostname ') && parts[1]) {
+    } else if ((lower.startsWith('hostname ') || lower.startsWith('host ')) && parts[1]) {
       device.name = parts.slice(1).join(' ');
       addCliLine(`Hostname changed to ${device.name}.`, 'success');
       updateCliPrompt();
-    } else if ((lower.startsWith('interface ') || lower.startsWith('int ')) && parts[1]) {
+    } else if ((lower.startsWith('interface ') || lower.startsWith('inter ') || lower.startsWith('int ')) && parts[1]) {
       const ifName = normalizeIface(parts.slice(1).join(' '));
       if (!device.interfaces[ifName]) {
         device.interfaces[ifName] = { ip: 'unassigned', mask: '255.255.255.0', status: 'down' };
@@ -450,7 +450,7 @@ function executeCliCommand(raw) {
   // Interface Config
   if (cli.mode === 'config-if') {
     const cfg = device.interfaces[cli.iface];
-    if (lower === 'exit') {
+    if (lower === 'exit' || lower === 'ex') {
       cli.mode = 'config';
       cli.iface = null;
       updateCliPrompt();
@@ -458,7 +458,7 @@ function executeCliCommand(raw) {
       cli.mode = 'priv';
       cli.iface = null;
       updateCliPrompt();
-    } else if (lower.startsWith('ip address ') && parts.length >= 4) {
+    } else if ((lower.startsWith('ip address ') || lower.startsWith('ip addr ') || lower.startsWith('ip add ')) && parts.length >= 4) {
       const ip = parts[2];
       const mask = parts[3];
       cfg.ip = ip;
@@ -466,10 +466,10 @@ function executeCliCommand(raw) {
       device.ip = ip;
       device.subnet = mask;
       addCliLine(`% ${cli.iface} set to ${ip} ${mask}`, 'success');
-    } else if (lower === 'no shutdown' || lower === 'no shut') {
+    } else if (lower === 'no shutdown' || lower === 'no shut' || lower === 'no sh') {
       cfg.status = 'up';
       addCliLine(`%LINEPROTO-5-UPDOWN: Interface ${cli.iface}, changed state to up`, 'success');
-    } else if (lower === 'shutdown' || lower === 'shut') {
+    } else if (lower === 'shutdown' || lower === 'shut' || lower === 'sh') {
       cfg.status = 'down';
       addCliLine(`%LINEPROTO-5-UPDOWN: Interface ${cli.iface}, changed state to administratively down`, 'warning');
     } else {
