@@ -13,11 +13,16 @@ const DEVICE_TYPES = {
   pc:       { label: 'PC',           icon: '\uf109', color: '#4ade80', size: 42 },
   ap:       { label: 'Access Point', icon: '\uf1eb', color: '#fbbf24', size: 44 },
   firewall: { label: 'Firewall',     icon: '\uf3ed', color: '#f43f5e', size: 48 },
+  cloud:    { label: 'Cloud',        icon: '\uf0c2', color: '#60a5fa', size: 52 },
+  modem:    { label: 'Modem',        icon: '\uf519', color: '#f59e0b', size: 44 },
+  printer:  { label: 'Printer',      icon: '\uf02f', color: '#94a3b8', size: 42 },
+  phone:    { label: 'IP Phone',     icon: '\uf095', color: '#22d3ee', size: 42 },
 };
 
 const TYPE_MAP = {
   server: 'server', router: 'router', switch: 'switch',
   pc: 'pc', accesspoint: 'ap', firewall: 'firewall',
+  cloud: 'cloud', modem: 'modem', printer: 'printer', phone: 'phone',
 };
 
 // ── State Management ────────────────────────────────────────────────

@@ -63,6 +63,22 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
               <i class="fas fa-shield-alt"></i>
               <span>Firewall</span>
             </div>
+            <div class="component" draggable="true" data-type="cloud" role="button" aria-label="Add Cloud">
+              <i class="fas fa-cloud"></i>
+              <span>Cloud</span>
+            </div>
+            <div class="component" draggable="true" data-type="modem" role="button" aria-label="Add Modem">
+              <i class="fas fa-broadcast-tower"></i>
+              <span>Modem</span>
+            </div>
+            <div class="component" draggable="true" data-type="printer" role="button" aria-label="Add Printer">
+              <i class="fas fa-print"></i>
+              <span>Printer</span>
+            </div>
+            <div class="component" draggable="true" data-type="phone" role="button" aria-label="Add IP Phone">
+              <i class="fas fa-phone"></i>
+              <span>IP Phone</span>
+            </div>
           </div>
           <button id="linkBtn" class="cable-btn" title="Click two nodes to connect a cable">
             <i class="fas fa-plug"></i>
@@ -170,7 +186,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=12"></script>
+  <script src="main.js?v=13"></script>
 </body>
 </html>
 
