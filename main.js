@@ -116,6 +116,7 @@ function setupInteractionListeners() {
   canvas.addEventListener('mousedown', handlePointerDown);
   canvas.addEventListener('mousemove', handlePointerMove);
   canvas.addEventListener('mouseup', handlePointerUp);
+  canvas.addEventListener('dblclick', handleDoubleClick);
 
   canvas.addEventListener('touchstart', (e) => { handlePointerDown(e.touches[0]); e.preventDefault(); }, { passive: false });
   canvas.addEventListener('touchmove', (e) => { handlePointerMove(e.touches[0]); e.preventDefault(); }, { passive: false });
@@ -506,8 +507,8 @@ function handleDoubleClick(e) {
   const rect = canvas.getBoundingClientRect();
   const device = findDeviceAt(e.clientX - rect.left, e.clientY - rect.top);
   if (device) {
-    deleteDevice(device.id);
-    addLog(`Node ${device.name} decommissioned.`, 'warning');
+    attachCliToDevice(device);
+    openProperties(device);
   }
 }
 
@@ -641,6 +642,7 @@ function saveNodeProperties() {
   state.selectedDevice.encrypt = document.getElementById('nodeEncrypt').checked;
   
   addLog(`Configuration updated for ${state.selectedDevice.name}`, 'success');
+  updateCliPrompt();
   closeProperties();
 }
 
