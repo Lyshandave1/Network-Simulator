@@ -767,6 +767,7 @@ function draw() {
   drawConnections();
   drawPackets();
   drawDevices();
+  drawPortLabels();
   
   ctx.restore();
 }
@@ -796,17 +797,10 @@ function getPortLabel(device, portIndex) {
 }
 
 function drawConnections() {
-  const portCounters = {};
-
   state.connections.forEach(([aId, bId]) => {
     const d1 = state.devices.find(d => d.id === aId);
     const d2 = state.devices.find(d => d.id === bId);
     if (!d1 || !d2) return;
-
-    const p1 = portCounters[aId] || 0;
-    const p2 = portCounters[bId] || 0;
-    portCounters[aId] = p1 + 1;
-    portCounters[bId] = p2 + 1;
 
     ctx.beginPath();
     ctx.moveTo(d1.x, d1.y);
@@ -814,37 +808,6 @@ function drawConnections() {
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
     ctx.lineWidth = 2;
     ctx.stroke();
-
-    // Draw port labels near each end of the cable
-    const dx = d2.x - d1.x;
-    const dy = d2.y - d1.y;
-    const len = Math.hypot(dx, dy);
-    if (len > 70) {
-      const r1 = DEVICE_TYPES[d1.type].size / 2 + 16;
-      const r2 = DEVICE_TYPES[d2.type].size / 2 + 16;
-      const ux = dx / len;
-      const uy = dy / len;
-
-      const label1 = getPortLabel(d1, p1);
-      const label2 = getPortLabel(d2, p2);
-
-      ctx.font = '600 9px "JetBrains Mono"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const lx1 = d1.x + ux * r1;
-      const ly1 = d1.y + uy * r1;
-      const lx2 = d2.x - ux * r2;
-      const ly2 = d2.y - uy * r2;
-
-      ctx.fillStyle = 'rgba(11, 17, 33, 0.85)';
-      ctx.fillRect(lx1 - 16, ly1 - 7, 32, 14);
-      ctx.fillRect(lx2 - 16, ly2 - 7, 32, 14);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText(label1, lx1, ly1);
-      ctx.fillText(label2, lx2, ly2);
-    }
   });
 
   if (state.mode === 'link' && state.linkSource) {
@@ -858,6 +821,66 @@ function drawConnections() {
     ctx.stroke();
     ctx.restore();
   }
+}
+
+function drawPortLabels() {
+  const portCounters = {};
+  const mx = state.mousePos.x;
+  const my = state.mousePos.y;
+  const showAll = state.zoom >= 1.35;
+
+  state.connections.forEach(([aId, bId]) => {
+    const d1 = state.devices.find(d => d.id === aId);
+    const d2 = state.devices.find(d => d.id === bId);
+    if (!d1 || !d2) return;
+
+    const p1 = portCounters[aId] || 0;
+    const p2 = portCounters[bId] || 0;
+    portCounters[aId] = p1 + 1;
+    portCounters[bId] = p2 + 1;
+
+    const dx = d2.x - d1.x;
+    const dy = d2.y - d1.y;
+    const len = Math.hypot(dx, dy);
+    if (len <= 60) return;
+
+    const ux = dx / len;
+    const uy = dy / len;
+
+    // Push downward-facing labels past the node's name/IP text so nothing overlaps
+    const extra1 = uy > 0.5 ? 24 : 0;
+    const extra2 = -uy > 0.5 ? 24 : 0;
+    const r1 = DEVICE_TYPES[d1.type].size / 2 + 18 + extra1;
+    const r2 = DEVICE_TYPES[d2.type].size / 2 + 18 + extra2;
+
+    const lx1 = d1.x + ux * r1;
+    const ly1 = d1.y + uy * r1;
+    const lx2 = d2.x - ux * r2;
+    const ly2 = d2.y - uy * r2;
+
+    const near1 = showAll || Math.hypot(mx - d1.x, my - d1.y) < 95 || Math.hypot(mx - lx1, my - ly1) < 40;
+    const near2 = showAll || Math.hypot(mx - d2.x, my - d2.y) < 95 || Math.hypot(mx - lx2, my - ly2) < 40;
+
+    ctx.font = '600 9px "JetBrains Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (near1) {
+      const label1 = getPortLabel(d1, p1);
+      ctx.fillStyle = 'rgba(11, 17, 33, 0.92)';
+      ctx.fillRect(lx1 - 17, ly1 - 7, 34, 14);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(label1, lx1, ly1);
+    }
+
+    if (near2) {
+      const label2 = getPortLabel(d2, p2);
+      ctx.fillStyle = 'rgba(11, 17, 33, 0.92)';
+      ctx.fillRect(lx2 - 17, ly2 - 7, 34, 14);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(label2, lx2, ly2);
+    }
+  });
 }
 
 function drawPackets() {
