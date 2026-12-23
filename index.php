@@ -186,7 +186,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=21"></script>
+  <script src="main.js?v=22"></script>
 </body>
 </html>
 

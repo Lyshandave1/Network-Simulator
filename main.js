@@ -76,11 +76,8 @@ function init() {
   setupConsole();
   
   // Initial draw
-  addSampleTopology();
+  addSampleTopology(true);
   requestAnimationFrame(animLoop);
-  
-  addLog('Network Sim Core initialized.', 'info');
-  addLog('Encryption modules active.', 'success');
 }
 
 function resizeCanvas() {
@@ -956,11 +953,11 @@ function spawnPacket() {
   });
 }
 
-function clearCanvas() {
+function clearCanvas(silent = false) {
   state.devices = []; state.connections = []; state.packets = [];
   state.isSimulating = false; state.selectedDevice = null;
   updateStats();
-  addLog('Topology reset.', 'warning');
+  if (!silent) addLog('Topology reset.', 'warning');
 }
 
 function saveTopology() {
@@ -979,8 +976,8 @@ function loadTopology() {
   }
 }
 
-function addSampleTopology() {
-  clearCanvas();
+function addSampleTopology(silent = false) {
+  clearCanvas(silent);
   const cx = state.canvasSize.w / 2;
   const cy = state.canvasSize.h / 2;
   const samples = [
@@ -995,7 +992,7 @@ function addSampleTopology() {
   state.connections = [[1,2], [2,3], [2,4], [3,5], [4,6]];
   updateStats();
   attachCliToDefaultDevice();
-  addLog('Standard Enterprise Topology deployed.', 'info');
+  if (!silent) addLog('Standard Enterprise Topology deployed.', 'info');
 }
 
 function updateStats() {
