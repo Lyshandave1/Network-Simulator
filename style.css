@@ -477,19 +477,27 @@ body {
 .properties-panel {
   position: absolute;
   right: -340px;
-  top: 32px;
-  bottom: 32px;
-  width: 320px;
+  top: 20px;
+  width: 300px;
+  height: fit-content;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--bg-glass);
   backdrop-filter: blur(32px);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   transition: right 0.5s cubic-bezier(0.19, 1, 0.22, 1);
   z-index: 60;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-premium);
   pointer-events: auto;
+}
+
+.properties-panel::-webkit-scrollbar {
+  display: none;
 }
 
 .properties-panel.open {
