@@ -178,9 +178,15 @@ body {
   padding: 22px 18px;
   gap: 28px;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   z-index: 50;
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(20px);
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-section h2, .sidebar-section h3 {
