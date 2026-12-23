@@ -32,16 +32,6 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
         <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
         <h1>NetworkSim</h1>
       </div>
-      <div class="header-actions">
-        <div class="security-badge">
-          <i class="fas fa-lock"></i>
-          <span>Encrypted Session</span>
-        </div>
-        <div class="connection-status">
-          <span class="pulse-dot"></span>
-          <span class="status-text">Core Active</span>
-        </div>
-      </div>
     </header>
 
     <main class="container">
