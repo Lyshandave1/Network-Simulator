@@ -861,23 +861,29 @@ function drawPortLabels() {
     const near1 = showAll || Math.hypot(mx - d1.x, my - d1.y) < 95 || Math.hypot(mx - lx1, my - ly1) < 40;
     const near2 = showAll || Math.hypot(mx - d2.x, my - d2.y) < 95 || Math.hypot(mx - lx2, my - ly2) < 40;
 
-    ctx.font = '600 9px "JetBrains Mono"';
+    ctx.font = '700 11px "JetBrains Mono"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     if (near1) {
       const label1 = getPortLabel(d1, p1);
-      ctx.fillStyle = 'rgba(11, 17, 33, 0.92)';
-      ctx.fillRect(lx1 - 17, ly1 - 7, 34, 14);
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(lx1 - 21, ly1 - 9, 42, 18);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx1 - 21, ly1 - 9, 42, 18);
+      ctx.fillStyle = '#7dd3fc';
       ctx.fillText(label1, lx1, ly1);
     }
 
     if (near2) {
       const label2 = getPortLabel(d2, p2);
-      ctx.fillStyle = 'rgba(11, 17, 33, 0.92)';
-      ctx.fillRect(lx2 - 17, ly2 - 7, 34, 14);
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(lx2 - 21, ly2 - 9, 42, 18);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx2 - 21, ly2 - 9, 42, 18);
+      ctx.fillStyle = '#7dd3fc';
       ctx.fillText(label2, lx2, ly2);
     }
   });
@@ -924,13 +930,13 @@ function drawDevices() {
     ctx.textBaseline = 'middle';
     ctx.fillText(type.icon, device.x, device.y);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '600 12px "Inter"';
-    ctx.fillText(device.name, device.x, device.y + type.size/2 + 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 13px "Inter"';
+    ctx.fillText(device.name, device.x, device.y + type.size/2 + 19);
     
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-    ctx.font = '500 10px "JetBrains Mono"';
-    ctx.fillText(device.ip, device.x, device.y + type.size/2 + 30);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '500 11px "JetBrains Mono"';
+    ctx.fillText(device.ip, device.x, device.y + type.size/2 + 34);
   });
 }
 

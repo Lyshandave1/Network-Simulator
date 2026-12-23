@@ -10,9 +10,9 @@
   --accent-success: #4ade80;
   --accent-danger: #f43f5e;
   
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #475569;
+  --text-main: #ffffff;
+  --text-muted: #cbd5e1;
+  --text-dim: #94a3b8;
   
   --border-light: rgba(255, 255, 255, 0.08);
   --border-glow: rgba(56, 189, 248, 0.3);
@@ -744,7 +744,7 @@ body {
   flex: 1;
   padding: 10px 12px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -768,7 +768,7 @@ body {
   background: rgba(0, 0, 0, 0.45);
   border-top: 1px solid var(--border-light);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
 }
 
 .console-prompt {
@@ -783,9 +783,9 @@ body {
   background: transparent;
   border: none;
   outline: none;
-  color: #f8fafc;
+  color: #ffffff;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   caret-color: var(--accent-primary);
 }
 
