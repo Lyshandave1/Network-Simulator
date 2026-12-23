@@ -116,7 +116,6 @@ function setupInteractionListeners() {
   canvas.addEventListener('mousedown', handlePointerDown);
   canvas.addEventListener('mousemove', handlePointerMove);
   canvas.addEventListener('mouseup', handlePointerUp);
-  canvas.addEventListener('dblclick', handleDoubleClick);
 
   canvas.addEventListener('touchstart', (e) => { handlePointerDown(e.touches[0]); e.preventDefault(); }, { passive: false });
   canvas.addEventListener('touchmove', (e) => { handlePointerMove(e.touches[0]); e.preventDefault(); }, { passive: false });
