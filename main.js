@@ -342,7 +342,7 @@ function executeCliCommand(raw) {
     } else if (cli.mode === 'config') {
       addCliLine('Global config commands:\n  hostname <name>       Set device hostname\n  interface <if>        Select interface (g0/0, g0/1, fa0/1, vlan1)\n  exit / end            Leave config mode', 'info');
     } else if (cli.mode === 'config-if') {
-      addCliLine('Interface config commands:\n  ip address <ip> <mask>  Set IP address & subnet\n  no shutdown (no shut)   Enable interface\n  shutdown (shut)         Disable interface\n  exit / end              Leave interface mode', 'info');
+      addCliLine('Interface config commands:\n  ip address <ip> <mask>         Set IP & subnet\n  switchport mode access         Set access mode\n  switchport port-security       Enable port security\n  sw port-sec max <n>            Set max MAC count\n  sw port-sec mac sticky         Enable sticky MAC\n  sw port-sec vio <shut|res|pro> Violation mode\n  no shutdown / shutdown         Toggle interface\n  exit / end                     Leave interface mode', 'info');
     }
     return;
   }
@@ -355,6 +355,29 @@ function executeCliCommand(raw) {
       addCliLine(`% Destination ${targetIp} not found in topology.`, 'error');
     } else {
       runPingTest(device, dest);
+    }
+    return;
+  }
+
+  // Show Port Security
+  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show port-security' || lower === 'sh port-sec' || lower === 'sh port-security')) {
+    const lines = ['Port              MaxAddr  Violation  Sticky  Status'];
+    let found = false;
+    Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
+      if (cfg.portSecurity) {
+        found = true;
+        const ps = cfg.portSecurity;
+        const col1 = ifName.padEnd(17, ' ');
+        const col2 = String(ps.max || 1).padEnd(8, ' ');
+        const col3 = (ps.violation || 'shutdown').padEnd(10, ' ');
+        const col4 = (ps.sticky ? 'yes' : 'no').padEnd(7, ' ');
+        lines.push(`${col1} ${col2} ${col3} ${col4} enabled`);
+      }
+    });
+    if (!found) {
+      addCliLine('% No interfaces have port-security enabled.', 'info');
+    } else {
+      addCliLine(lines.join('\n'), 'info');
     }
     return;
   }
@@ -404,6 +427,14 @@ function executeCliCommand(raw) {
       Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
         out += `\ninterface ${ifName}`;
         if (cfg.ip && cfg.ip !== 'unassigned') out += `\n ip address ${cfg.ip} ${cfg.mask}`;
+        if (cfg.mode === 'access') out += `\n switchport mode access`;
+        if (cfg.portSecurity) {
+          out += `\n switchport port-security`;
+          if (cfg.portSecurity.max) out += `\n switchport port-security maximum ${cfg.portSecurity.max}`;
+          if (cfg.portSecurity.sticky) out += `\n switchport port-security mac-address sticky`;
+          if (cfg.portSecurity.mac) out += `\n switchport port-security mac-address ${cfg.portSecurity.mac}`;
+          if (cfg.portSecurity.violation) out += `\n switchport port-security violation ${cfg.portSecurity.violation}`;
+        }
         out += `\n ${cfg.status === 'up' ? 'no shutdown' : 'shutdown'}\n!`;
       });
       out += '\nend';
@@ -462,6 +493,37 @@ function executeCliCommand(raw) {
       device.ip = ip;
       device.subnet = mask;
       addCliLine(`% ${cli.iface} set to ${ip} ${mask}`, 'success');
+    } else if (lower.startsWith('switchport mode access') || lower === 'sw mode acc' || lower === 'sw mo ac') {
+      cfg.mode = 'access';
+      addCliLine(`% ${cli.iface} set to access mode.`, 'success');
+    } else if (lower === 'switchport port-security' || lower === 'sw port-sec' || lower === 'sw port-security') {
+      if (!cfg.portSecurity) cfg.portSecurity = { max: 1, violation: 'shutdown', sticky: false };
+      addCliLine(`% Port security enabled on ${cli.iface}.`, 'success');
+    } else if (lower.startsWith('switchport port-security max') || lower.startsWith('sw port-sec max')) {
+      const maxVal = parseInt(parts[parts.length - 1], 10);
+      if (!cfg.portSecurity) cfg.portSecurity = { max: 1, violation: 'shutdown', sticky: false };
+      if (!isNaN(maxVal) && maxVal > 0) {
+        cfg.portSecurity.max = maxVal;
+        addCliLine(`% Port security max MAC set to ${maxVal} on ${cli.iface}.`, 'success');
+      } else {
+        addCliLine(`% Invalid maximum value.`, 'error');
+      }
+    } else if (lower.includes('port-security mac') || lower.includes('port-sec mac')) {
+      if (!cfg.portSecurity) cfg.portSecurity = { max: 1, violation: 'shutdown', sticky: false };
+      if (lower.includes('sticky')) {
+        cfg.portSecurity.sticky = true;
+        addCliLine(`% Sticky MAC enabled on ${cli.iface}.`, 'success');
+      } else {
+        const mac = parts[parts.length - 1];
+        cfg.portSecurity.mac = mac;
+        addCliLine(`% Static MAC ${mac} added on ${cli.iface}.`, 'success');
+      }
+    } else if (lower.includes('port-security vio') || lower.includes('port-sec vio')) {
+      if (!cfg.portSecurity) cfg.portSecurity = { max: 1, violation: 'shutdown', sticky: false };
+      const v = parts[parts.length - 1].toLowerCase();
+      const mode = v.startsWith('pro') ? 'protect' : (v.startsWith('res') ? 'restrict' : 'shutdown');
+      cfg.portSecurity.violation = mode;
+      addCliLine(`% Violation mode set to ${mode} on ${cli.iface}.`, 'success');
     } else if (lower === 'no shutdown' || lower === 'no shut' || lower === 'no sh') {
       cfg.status = 'up';
       addCliLine(`%LINEPROTO-5-UPDOWN: Interface ${cli.iface}, changed state to up`, 'success');
