@@ -266,6 +266,24 @@ body {
   color: #0f172a;
 }
 
+.cable-select {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+
+.cable-select:focus {
+  border-color: var(--accent-primary);
+}
+
 .help-list {
   list-style: none;
   display: flex;

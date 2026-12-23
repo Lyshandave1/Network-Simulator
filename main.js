@@ -25,6 +25,15 @@ const TYPE_MAP = {
   cloud: 'cloud', modem: 'modem', printer: 'printer', phone: 'phone',
 };
 
+const CABLE_TYPES = {
+  straight:  { label: 'Straight-Through', color: '#38bdf8', dash: [] },
+  crossover: { label: 'Cross-Over',       color: '#fb923c', dash: [6, 4] },
+  fiber:     { label: 'Fiber Optic',      color: '#facc15', dash: [] },
+  serial:    { label: 'Serial',           color: '#f43f5e', dash: [] },
+  console:   { label: 'Console',          color: '#22d3ee', dash: [3, 3] },
+  coaxial:   { label: 'Coaxial',          color: '#a78bfa', dash: [8, 3] },
+};
+
 // ── State Management ────────────────────────────────────────────────
 let state = {
   devices: [],
@@ -32,6 +41,7 @@ let state = {
   packets: [],
   isSimulating: false,
   mode: 'select', // 'select', 'link', 'inspect', 'ping'
+  cableType: 'straight',
   selectedDevice: null,
   linkSource: null,
   pingSource: null,
@@ -131,6 +141,7 @@ function setupInteractionListeners() {
 function setupToolbarListeners() {
   document.getElementById('simulateBtn')?.addEventListener('click', toggleSimulation);
   document.getElementById('linkBtn')?.addEventListener('click', () => setMode('link'));
+  document.getElementById('cableType')?.addEventListener('change', (e) => { state.cableType = e.target.value; });
   document.getElementById('pingBtn')?.addEventListener('click', () => setMode('ping'));
   document.getElementById('inspectBtn')?.addEventListener('click', () => setMode('inspect'));
   document.getElementById('saveBtn')?.addEventListener('click', saveTopology);
@@ -656,9 +667,10 @@ function deleteDevice(id) {
 function addConnection(id1, id2) {
   const exists = state.connections.some(c => (c[0] === id1 && c[1] === id2) || (c[0] === id2 && c[1] === id1));
   if (!exists) {
-    state.connections.push([id1, id2]);
+    state.connections.push([id1, id2, state.cableType || 'straight']);
     updateStats();
-    addLog('Physical link established between nodes.', 'success');
+    const ct = CABLE_TYPES[state.cableType] || CABLE_TYPES.straight;
+    addLog(`${ct.label} cable connected.`, 'success');
   }
 }
 
@@ -855,26 +867,32 @@ function getPortLabel(device, portIndex) {
 }
 
 function drawConnections() {
-  state.connections.forEach(([aId, bId]) => {
+  state.connections.forEach(([aId, bId, cableKey]) => {
     const d1 = state.devices.find(d => d.id === aId);
     const d2 = state.devices.find(d => d.id === bId);
     if (!d1 || !d2) return;
+    const cable = CABLE_TYPES[cableKey] || CABLE_TYPES.straight;
 
+    ctx.save();
+    ctx.setLineDash(cable.dash);
     ctx.beginPath();
     ctx.moveTo(d1.x, d1.y);
     ctx.lineTo(d2.x, d2.y);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+    ctx.strokeStyle = cable.color;
+    ctx.globalAlpha = 0.65;
     ctx.lineWidth = 2;
     ctx.stroke();
+    ctx.restore();
   });
 
   if (state.mode === 'link' && state.linkSource) {
+    const cable = CABLE_TYPES[state.cableType] || CABLE_TYPES.straight;
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
     ctx.moveTo(state.linkSource.x, state.linkSource.y);
     ctx.lineTo(state.mousePos.x, state.mousePos.y);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = cable.color;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
