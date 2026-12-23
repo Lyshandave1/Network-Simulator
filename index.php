@@ -97,12 +97,6 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
                 <span id="connectionCount" class="value">0</span>
               </div>
             </div>
-
-            <div class="view-controls">
-              <button id="zoomIn" class="view-btn" title="Zoom In"><i class="fas fa-search-plus"></i></button>
-              <button id="zoomOut" class="view-btn" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
-              <button id="resetView" class="view-btn" title="Reset View"><i class="fas fa-compress"></i></button>
-            </div>
           </div>
         </div>
 
