@@ -666,6 +666,11 @@ body {
   left: 20px;
   width: 370px;
   height: 215px;
+  min-width: 280px;
+  min-height: 150px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  resize: both;
   background: rgba(9, 14, 26, 0.92);
   backdrop-filter: blur(24px);
   border: 1px solid var(--border-light);
@@ -675,8 +680,7 @@ body {
   overflow: hidden;
   pointer-events: auto;
   box-shadow: var(--shadow-premium);
-  transition: transform 0.3s ease;
-  z-index: 10;
+  z-index: 30;
 }
 
 .console-header {
@@ -686,6 +690,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  cursor: move;
+  user-select: none;
 }
 
 .console-header-left {

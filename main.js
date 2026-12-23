@@ -172,6 +172,36 @@ function setupConsole() {
   });
 
   const consoleBox = document.getElementById('networkConsole');
+  const consoleHeader = consoleBox.querySelector('.console-header');
+  let isDraggingCli = false;
+  let cliDragOffset = { x: 0, y: 0 };
+
+  consoleHeader.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button')) return;
+    const rect = consoleBox.getBoundingClientRect();
+    const parentRect = consoleBox.parentElement.getBoundingClientRect();
+    consoleBox.style.left = `${rect.left - parentRect.left}px`;
+    consoleBox.style.top = `${rect.top - parentRect.top}px`;
+    consoleBox.style.bottom = 'auto';
+    consoleBox.style.right = 'auto';
+    isDraggingCli = true;
+    cliDragOffset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDraggingCli) return;
+    const parentRect = consoleBox.parentElement.getBoundingClientRect();
+    let nx = e.clientX - parentRect.left - cliDragOffset.x;
+    let ny = e.clientY - parentRect.top - cliDragOffset.y;
+    nx = Math.max(0, Math.min(parentRect.width - consoleBox.offsetWidth, nx));
+    ny = Math.max(0, Math.min(parentRect.height - consoleBox.offsetHeight, ny));
+    consoleBox.style.left = `${nx}px`;
+    consoleBox.style.top = `${ny}px`;
+  });
+
+  window.addEventListener('mouseup', () => { isDraggingCli = false; });
+
   consoleBox.addEventListener('click', (e) => {
     if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'I') {
       consoleInput.focus();
