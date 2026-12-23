@@ -802,15 +802,13 @@ body {
 
 .log-entry {
   line-height: 1.4;
-  border-left: 2px solid transparent;
-  padding-left: 8px;
 }
 
-.log-entry.cmd { border-color: rgba(255, 255, 255, 0.15); color: #e2e8f0; padding-left: 4px; }
-.log-entry.info { border-color: var(--accent-primary); }
-.log-entry.success { border-color: var(--accent-success); color: var(--accent-success); }
-.log-entry.error { border-color: var(--accent-danger); color: var(--accent-danger); }
-.log-entry.warning { border-color: #fbbf24; color: #fbbf24; }
+.log-entry.cmd { color: #e2e8f0; }
+.log-entry.info { color: var(--text-muted); }
+.log-entry.success { color: var(--accent-success); }
+.log-entry.error { color: var(--accent-danger); }
+.log-entry.warning { color: #fbbf24; }
 
 /* ── Security UI ─────────────────────────── */
 .security-toggle {
