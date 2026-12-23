@@ -177,13 +177,20 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
           </div>
         </aside>
 
-        <!-- Network Console -->
+        <!-- Network Console (Cisco IOS-style CLI) -->
         <div id="networkConsole" class="network-console">
           <div class="console-header">
-            <span><i class="fas fa-terminal"></i> Security Terminal</span>
-            <button id="clearConsole"><i class="fas fa-ban"></i></button>
+            <div class="console-header-left">
+              <span><i class="fas fa-terminal"></i> CLI Terminal</span>
+              <span id="consoleDeviceBadge" class="console-device-badge">Core RT</span>
+            </div>
+            <button id="clearConsole" title="Clear Terminal"><i class="fas fa-ban"></i></button>
           </div>
           <div id="consoleLogs" class="console-logs"></div>
+          <div class="console-input-bar">
+            <span id="consolePrompt" class="console-prompt">Core-RT&gt;</span>
+            <input type="text" id="consoleInput" class="console-input" placeholder="Type ? for commands..." autocomplete="off" spellcheck="false">
+          </div>
         </div>
 
         <!-- Notifications -->

@@ -43,6 +43,18 @@ const deviceCountEl = document.getElementById('deviceCount');
 const connectionCountEl = document.getElementById('connectionCount');
 const propertiesPanel = document.getElementById('propertiesPanel');
 const consoleLogs = document.getElementById('consoleLogs');
+const consoleInput = document.getElementById('consoleInput');
+const consolePrompt = document.getElementById('consolePrompt');
+const consoleDeviceBadge = document.getElementById('consoleDeviceBadge');
+
+// ── CLI State (Cisco IOS-style) ─────────────────────────────────────
+let cli = {
+  deviceId: null,
+  mode: 'user', // 'user' | 'priv' | 'config' | 'config-if'
+  iface: null,
+  history: [],
+  historyIdx: -1
+};
 
 // ── Initialization ──────────────────────────────────────────────────
 function init() {
@@ -143,6 +155,280 @@ function setupConsole() {
   document.getElementById('clearConsole').addEventListener('click', () => {
     consoleLogs.innerHTML = '';
   });
+
+  const consoleBox = document.getElementById('networkConsole');
+  consoleBox.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'I') {
+      consoleInput.focus();
+    }
+  });
+
+  consoleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const cmd = consoleInput.value;
+      consoleInput.value = '';
+      if (cmd.trim()) {
+        cli.history.unshift(cmd);
+        cli.historyIdx = -1;
+      }
+      executeCliCommand(cmd);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (cli.historyIdx < cli.history.length - 1) {
+        cli.historyIdx++;
+        consoleInput.value = cli.history[cli.historyIdx];
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (cli.historyIdx > 0) {
+        cli.historyIdx--;
+        consoleInput.value = cli.history[cli.historyIdx];
+      } else {
+        cli.historyIdx = -1;
+        consoleInput.value = '';
+      }
+    }
+  });
+
+  attachCliToDefaultDevice();
+}
+
+function getCliDevice() {
+  let d = state.devices.find(dev => dev.id === cli.deviceId);
+  if (!d) {
+    d = state.devices.find(dev => dev.type === 'router') || state.devices[0] || null;
+    if (d) cli.deviceId = d.id;
+  }
+  return d;
+}
+
+function attachCliToDevice(device) {
+  if (!device) return;
+  if (cli.deviceId !== device.id) {
+    cli.deviceId = device.id;
+    cli.mode = 'user';
+    cli.iface = null;
+    addCliLine(`Connected to ${device.name} (${device.ip})`, 'info');
+  }
+  ensureDeviceInterfaces(device);
+  updateCliPrompt();
+}
+
+function attachCliToDefaultDevice() {
+  const def = state.devices.find(d => d.type === 'router') || state.devices[0];
+  if (def) {
+    cli.deviceId = def.id;
+    ensureDeviceInterfaces(def);
+  }
+  updateCliPrompt();
+}
+
+function ensureDeviceInterfaces(device) {
+  if (!device.interfaces) {
+    if (device.type === 'switch') {
+      device.interfaces = {
+        'vlan1': { ip: device.ip, mask: device.subnet || '255.255.255.0', status: 'up' },
+        'fastethernet0/1': { ip: 'unassigned', mask: '', status: 'up' },
+        'fastethernet0/2': { ip: 'unassigned', mask: '', status: 'down' }
+      };
+    } else {
+      device.interfaces = {
+        'gigabitethernet0/0': { ip: device.ip, mask: device.subnet || '255.255.255.0', status: 'up' },
+        'gigabitethernet0/1': { ip: 'unassigned', mask: '', status: 'down' }
+      };
+    }
+  }
+}
+
+function getCliHostname(device) {
+  return (device ? device.name : 'Device').replace(/\s+/g, '-');
+}
+
+function updateCliPrompt() {
+  const d = getCliDevice();
+  const host = getCliHostname(d);
+  let suffix = '>';
+  if (cli.mode === 'priv') suffix = '#';
+  else if (cli.mode === 'config') suffix = '(config)#';
+  else if (cli.mode === 'config-if') suffix = '(config-if)#';
+  consolePrompt.textContent = `${host}${suffix}`;
+  consoleDeviceBadge.textContent = d ? d.name : 'No Device';
+}
+
+function addCliLine(text, type = 'cmd') {
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${type}`;
+  entry.textContent = text;
+  consoleLogs.appendChild(entry);
+  consoleLogs.scrollTop = consoleLogs.scrollHeight;
+}
+
+function normalizeIface(raw) {
+  const s = raw.toLowerCase().replace(/\s+/g, '');
+  if (s.startsWith('g0/0') || s.startsWith('gi0/0') || s === 'gigabitethernet0/0') return 'gigabitethernet0/0';
+  if (s.startsWith('g0/1') || s.startsWith('gi0/1') || s === 'gigabitethernet0/1') return 'gigabitethernet0/1';
+  if (s.startsWith('fa0/1') || s.startsWith('f0/1') || s === 'fastethernet0/1') return 'fastethernet0/1';
+  if (s.startsWith('fa0/2') || s.startsWith('f0/2') || s === 'fastethernet0/2') return 'fastethernet0/2';
+  if (s.startsWith('vl1') || s === 'vlan1') return 'vlan1';
+  return s;
+}
+
+function executeCliCommand(raw) {
+  const device = getCliDevice();
+  const promptText = consolePrompt.textContent;
+  const trimmed = raw.trim();
+  addCliLine(`${promptText} ${raw}`, 'cmd');
+  if (!trimmed) return;
+  if (!device) {
+    addCliLine('% No device selected. Add or click a node on the canvas.', 'error');
+    return;
+  }
+  ensureDeviceInterfaces(device);
+
+  const lower = trimmed.toLowerCase();
+  const parts = trimmed.split(/\s+/);
+
+  if (lower === 'clear' || lower === 'cls') {
+    consoleLogs.innerHTML = '';
+    return;
+  }
+
+  if (lower === '?' || lower === 'help') {
+    if (cli.mode === 'user') {
+      addCliLine('User EXEC commands:\n  enable (en)           Turn on privileged commands\n  show ip int br        Show interface summary\n  show version          Display device info\n  ping <ip>             Send ICMP echo\n  clear                 Clear screen\n  exit                  Exit session', 'info');
+    } else if (cli.mode === 'priv') {
+      addCliLine('Privileged EXEC commands:\n  conf t                Enter configuration mode\n  show run              Show running configuration\n  show ip int br        Show interface summary\n  ping <ip>             Send ICMP echo\n  write memory (wr)     Save configuration\n  disable               Return to user mode\n  clear                 Clear screen', 'info');
+    } else if (cli.mode === 'config') {
+      addCliLine('Global config commands:\n  hostname <name>       Set device hostname\n  interface <if>        Select interface (g0/0, g0/1, fa0/1, vlan1)\n  exit / end            Leave config mode', 'info');
+    } else if (cli.mode === 'config-if') {
+      addCliLine('Interface config commands:\n  ip address <ip> <mask>  Set IP address & subnet\n  no shutdown (no shut)   Enable interface\n  shutdown (shut)         Disable interface\n  exit / end              Leave interface mode', 'info');
+    }
+    return;
+  }
+
+  // Ping (allowed in user & priv)
+  if ((cli.mode === 'user' || cli.mode === 'priv') && lower.startsWith('ping ')) {
+    const targetIp = parts[1];
+    const dest = state.devices.find(d => d.ip === targetIp);
+    if (!dest) {
+      addCliLine(`% Destination ${targetIp} not found in topology.`, 'error');
+    } else {
+      runPingTest(device, dest);
+    }
+    return;
+  }
+
+  // Show IP Interface Brief
+  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show ip interface brief' || lower === 'sh ip int br')) {
+    const lines = ['Interface              IP-Address      OK? Status'];
+    Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
+      const col1 = ifName.padEnd(22, ' ');
+      const col2 = (cfg.ip || 'unassigned').padEnd(15, ' ');
+      const status = cfg.status === 'up' ? 'up/up' : 'admin down';
+      lines.push(`${col1} ${col2} YES ${status}`);
+    });
+    addCliLine(lines.join('\n'), 'info');
+    return;
+  }
+
+  // Show Version
+  if ((cli.mode === 'user' || cli.mode === 'priv') && (lower === 'show version' || lower === 'sh ver')) {
+    addCliLine(`NetworkSim IOS Software, ${DEVICE_TYPES[device.type].label}\nHostname: ${device.name}\nIP: ${device.ip} / ${device.subnet}\nUptime: 99.9%`, 'info');
+    return;
+  }
+
+  // User EXEC
+  if (cli.mode === 'user') {
+    if (lower === 'enable' || lower === 'en') {
+      cli.mode = 'priv';
+      updateCliPrompt();
+    } else if (lower === 'exit') {
+      addCliLine('Session closed.', 'warning');
+    } else {
+      addCliLine(`% Invalid input detected: '${trimmed}'. Type ? for help.`, 'error');
+    }
+    return;
+  }
+
+  // Privileged EXEC
+  if (cli.mode === 'priv') {
+    if (lower === 'configure terminal' || lower === 'conf t') {
+      cli.mode = 'config';
+      addCliLine('Enter configuration commands, one per line. End with end.', 'info');
+      updateCliPrompt();
+    } else if (lower === 'show running-config' || lower === 'sh run') {
+      let out = `!\nhostname ${getCliHostname(device)}\n!`;
+      Object.entries(device.interfaces).forEach(([ifName, cfg]) => {
+        out += `\ninterface ${ifName}`;
+        if (cfg.ip && cfg.ip !== 'unassigned') out += `\n ip address ${cfg.ip} ${cfg.mask}`;
+        out += `\n ${cfg.status === 'up' ? 'no shutdown' : 'shutdown'}\n!`;
+      });
+      out += '\nend';
+      addCliLine(out, 'info');
+    } else if (lower === 'write memory' || lower === 'wr' || lower === 'copy run start' || lower === 'copy running-config startup-config') {
+      saveTopology();
+      addCliLine('[OK] Configuration saved.', 'success');
+    } else if (lower === 'disable' || lower === 'exit') {
+      cli.mode = 'user';
+      updateCliPrompt();
+    } else {
+      addCliLine(`% Invalid input detected: '${trimmed}'. Type ? for help.`, 'error');
+    }
+    return;
+  }
+
+  // Global Config
+  if (cli.mode === 'config') {
+    if (lower === 'exit' || lower === 'end') {
+      cli.mode = 'priv';
+      updateCliPrompt();
+    } else if (lower.startsWith('hostname ') && parts[1]) {
+      device.name = parts.slice(1).join(' ');
+      addCliLine(`Hostname changed to ${device.name}.`, 'success');
+      updateCliPrompt();
+    } else if ((lower.startsWith('interface ') || lower.startsWith('int ')) && parts[1]) {
+      const ifName = normalizeIface(parts.slice(1).join(' '));
+      if (!device.interfaces[ifName]) {
+        device.interfaces[ifName] = { ip: 'unassigned', mask: '255.255.255.0', status: 'down' };
+      }
+      cli.iface = ifName;
+      cli.mode = 'config-if';
+      updateCliPrompt();
+    } else {
+      addCliLine(`% Invalid config command: '${trimmed}'. Type ? for help.`, 'error');
+    }
+    return;
+  }
+
+  // Interface Config
+  if (cli.mode === 'config-if') {
+    const cfg = device.interfaces[cli.iface];
+    if (lower === 'exit') {
+      cli.mode = 'config';
+      cli.iface = null;
+      updateCliPrompt();
+    } else if (lower === 'end') {
+      cli.mode = 'priv';
+      cli.iface = null;
+      updateCliPrompt();
+    } else if (lower.startsWith('ip address ') && parts.length >= 4) {
+      const ip = parts[2];
+      const mask = parts[3];
+      cfg.ip = ip;
+      cfg.mask = mask;
+      device.ip = ip;
+      device.subnet = mask;
+      addCliLine(`% ${cli.iface} set to ${ip} ${mask}`, 'success');
+    } else if (lower === 'no shutdown' || lower === 'no shut') {
+      cfg.status = 'up';
+      addCliLine(`%LINEPROTO-5-UPDOWN: Interface ${cli.iface}, changed state to up`, 'success');
+    } else if (lower === 'shutdown' || lower === 'shut') {
+      cfg.status = 'down';
+      addCliLine(`%LINEPROTO-5-UPDOWN: Interface ${cli.iface}, changed state to administratively down`, 'warning');
+    } else {
+      addCliLine(`% Invalid interface command: '${trimmed}'. Type ? for help.`, 'error');
+    }
+  }
 }
 
 // ── Interaction Handlers ───────────────────────────────────────────
@@ -191,6 +477,7 @@ function handlePointerDown(e) {
     state.draggedDevice = clickedDevice;
     state.dragOffset = { x: (x - state.offset.x)/state.zoom - clickedDevice.x, y: (y - state.offset.y)/state.zoom - clickedDevice.y };
     state.selectedDevice = clickedDevice;
+    attachCliToDevice(clickedDevice);
   } else {
     state.selectedDevice = null;
     closeProperties();
@@ -521,6 +808,7 @@ function addSampleTopology() {
   state.devices = samples;
   state.connections = [[1,2], [2,3], [2,4], [3,5], [4,6]];
   updateStats();
+  attachCliToDefaultDevice();
   addLog('Standard Enterprise Topology deployed.', 'info');
 }
 
