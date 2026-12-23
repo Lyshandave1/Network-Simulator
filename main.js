@@ -253,7 +253,6 @@ function attachCliToDevice(device) {
     cli.deviceId = device.id;
     cli.mode = 'user';
     cli.iface = null;
-    addCliLine(`Connected to ${device.name} (${device.ip})`, 'info');
   }
   ensureDeviceInterfaces(device);
   updateCliPrompt();
