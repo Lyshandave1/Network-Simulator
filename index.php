@@ -20,7 +20,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="app-wrapper">
@@ -170,7 +170,7 @@ header("Content-Security-Policy: default-src 'self' https://cdnjs.cloudflare.com
     </main>
   </div>
 
-  <script src="main.js?v=11"></script>
+  <script src="main.js?v=12"></script>
 </body>
 </html>
 

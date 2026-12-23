@@ -144,6 +144,12 @@ function setupToolbarListeners() {
 function setupPropertyListeners() {
   document.getElementById('closeProperties').addEventListener('click', closeProperties);
   document.getElementById('saveProperties').addEventListener('click', saveNodeProperties);
+  document.getElementById('addRule')?.addEventListener('click', () => {
+    if (!state.selectedDevice) return;
+    if (!Array.isArray(state.selectedDevice.acl)) state.selectedDevice.acl = [];
+    state.selectedDevice.acl.push({ action: 'permit', text: 'any -> any' });
+    renderAclList(state.selectedDevice);
+  });
   
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -641,8 +647,51 @@ function openProperties(device) {
   document.getElementById('nodeEncrypt').checked = device.encrypt || false;
   
   document.getElementById('firewallSection').classList.toggle('hidden', device.type !== 'firewall');
+  if (device.type === 'firewall') {
+    if (!Array.isArray(device.acl)) device.acl = [];
+    renderAclList(device);
+  }
   
   propertiesPanel.classList.add('open');
+}
+
+function renderAclList(device) {
+  const list = document.getElementById('aclList');
+  if (!list) return;
+  list.innerHTML = '';
+  (device.acl || []).forEach((rule, idx) => {
+    const row = document.createElement('div');
+    row.className = 'acl-rule';
+    const sel = document.createElement('select');
+    sel.className = 'acl-action';
+    ['permit', 'deny'].forEach(act => {
+      const opt = document.createElement('option');
+      opt.value = act;
+      opt.textContent = act.toUpperCase();
+      if (rule.action === act) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => { rule.action = sel.value; });
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'acl-input';
+    inp.value = rule.text || '';
+    inp.placeholder = 'src -> dst';
+    inp.addEventListener('input', () => { rule.text = inp.value; });
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'acl-del';
+    del.innerHTML = '<i class="fas fa-times"></i>';
+    del.addEventListener('click', () => {
+      device.acl.splice(idx, 1);
+      renderAclList(device);
+    });
+
+    row.append(sel, inp, del);
+    list.appendChild(row);
+  });
 }
 
 function closeProperties() {
